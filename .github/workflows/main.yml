@@ -1,0 +1,35 @@
+name: Build AFRIDI CASINO APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Create Android project
+        run: flutter create --platforms=android .
+
+      - name: Prepare game
+        run: |
+          mkdir -p lib
+          cp main-1.dart lib/main.dart
+
+      - name: Build APK
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AFRIDI-CASINO-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          
